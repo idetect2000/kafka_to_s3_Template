@@ -16,7 +16,7 @@
     },
     "templates": [
         {
-            "name": "cisco-kafka-to-s3",
+            "name": "cisco-kafka-to-s3.yaml",
             "dev": {
                 "regions": [
                     {
