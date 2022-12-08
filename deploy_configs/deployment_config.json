@@ -2,7 +2,7 @@
     "deployment_action": "deploy",
     "deployment_targets": {
         "dev": {
-            "accounts": [],
+            "accounts": ["193670463418"],
             "variables": []
         },
         "test": {
@@ -16,12 +16,12 @@
     },
     "templates": [
         {
-            "name": "",
+            "name": "cisco-kafka-to-s3",
             "dev": {
                 "regions": [
                     {
-                        "region": "",
-                        "param_file": ""
+                        "region": "us-east-1",
+                        "param_file": "cisco-kafka-to-s3-parameter-dev.json"
                     }
                 ]
             },

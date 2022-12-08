@@ -269,6 +269,13 @@ Resources:
 
   GlueJobExecRole:
     Type: "AWS::IAM::Role"
+    Metadata:
+      cfn_nag:
+        rules_to_suppress:
+          - id: F38
+            reason: "This is CFT Role"
+          - id: F3
+            reason: "This is CFT Role"
     Properties:
       PermissionsBoundary: !Sub 'arn:aws:iam::${AWS::AccountId}:policy/${PermissionBoundaryName}'
       RoleName: !Ref GlueExecutionRoleName
