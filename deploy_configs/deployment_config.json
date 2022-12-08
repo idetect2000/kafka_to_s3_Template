@@ -41,7 +41,8 @@
     },
     "cft_capabilities": [
         "CAPABILITY_IAM",
-        "CAPABILITY_NAMED_IAM"
+        "CAPABILITY_NAMED_IAM",
+        "CAPABILITY_AUTO_EXPAND"
     ],
     "cfn_deployer_role_name": "dish-dp-CICDAcctCodePipelineCloudFormationRole"
 }
