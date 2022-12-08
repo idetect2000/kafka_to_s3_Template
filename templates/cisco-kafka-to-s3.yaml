@@ -78,6 +78,10 @@ Parameters:
       - test
     ConstraintDescription: allowed values are sanxbox, dev, test and prod
 
+  ApplicationName: 
+      Description: Application Name 
+      Type: String
+      
   #Permission Boundary
   PermissionBoundaryName:
       Description: Please specify Permission Boundary Policy Name
