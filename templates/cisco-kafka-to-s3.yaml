@@ -401,7 +401,7 @@ Resources:
       Command:
         Name: gluestreaming
         PythonVersion: 3
-        ScriptLocation: !Sub "s3://${GlueJobScriptBucket}/glue/script/kafka-to-s3/kafka-to-s3-streaming-job.py"
+        ScriptLocation: !Sub "s3://${GlueJobScriptBucket}/${ApplicationName}/glue/script/kafka-to-s3/kafka-to-s3-streaming-job.py"
       GlueVersion: 3.0
       WorkerType: G.1X
       NumberOfWorkers: !Ref GlueMaxWorkers
