@@ -28,7 +28,7 @@
         "KafkaSubnetID":"subnet-03255216b2b670a35",
         "KafkaTopicName":"dish-cisco.transport.controller-cnc.assurance.faults.syslogs.routers.raw",
         "KafkaUsername":"",
-        "PermissionBoundaryName":"StackSet_Execution_Permissions_Boundary_DataPlatform",
+        "PermissionBoundaryName":"Lambda_Execution_Permissions_Boundary_DataPlatform",
         "RelationlizeJSONFlag":"false",
         "SchemaInference":"true",
         "StreamStartingOffset":"latest",
