@@ -346,10 +346,10 @@ Resources:
         --stage_location: !Sub "s3://${GlueJobStageBucket}/glue"
         --target_data_partition: !Ref TargetDataPartition
         --kafka_glue_connection_name:
-          - Fn::ImportValue:
+          Fn::ImportValue:
               !Sub "${StackName}-GlueKafkaArn"
         --kafka_credential_secret_name:
-          - Fn::ImportValue:
+          Fn::ImportValue:
               !Sub "${StackName}-kafkaSecretArn"
         --kafka_authentication_method: !Ref KafkaAuthMethod 
 
