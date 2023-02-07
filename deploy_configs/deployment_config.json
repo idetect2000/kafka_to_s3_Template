@@ -1,5 +1,5 @@
 {
-    "deployment_action": "deploy",
+    "deployment_action": "delete",
     "deployment_targets": {
         "dev": {
             "accounts": ["193670463418"],
@@ -15,25 +15,7 @@
         }
     },
     "templates": [
-        {
-            "name": "cisco-kafka-to-s3.yaml",
-            "dev": {
-                "regions": [
-                    {
-                        "region": "us-east-1",
-                        "param_file": "cisco-kafka-to-s3-parameter-dev.json"
-                    }
-                ]
-            },
-            "test": {
-                "regions": [
-                    {
-                        "region": "",
-                        "param_file": ""
-                    }
-                ]
-            }
-        },
+        
         {
             "name": "faults-traps-routers.yaml",
             "dev": {
