@@ -448,7 +448,7 @@ Outputs:
       Name: GlueKafkaArn
   GlueIAMExecarn:
     Description: to get glue job execution role arn name
-    Value: !GetAtt GlueJobExecRole.Arn
+    Value: !Ref GlueJobExecRole
     Export:
       Name: GlueIAMExecarn
 

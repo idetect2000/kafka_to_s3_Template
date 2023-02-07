@@ -271,6 +271,9 @@ Resources:
   Createnewpolicy:
     Type: 'AWS::IAM::Policy'
     Properties:
+      Roles:
+        - Fn::ImportValue:
+            !Sub "${StackName}-GlueIAMExecarn"
       PolicyName: cisco-fault-traps-routers
       PolicyDocument:
         Version: "2012-10-17"
@@ -296,16 +299,6 @@ Resources:
               - !Sub arn:aws:s3:::${GlueJobScriptBucket}/*
               - !Sub arn:aws:s3:::${GlueJobLogBucket}/*
               - !Sub arn:aws:s3:::${GlueJobCheckpointBucket}/*
-
-
-  AdditionalRolePermissions:
-    Type: "AWS::IAM::RolePolicyAttachment"
-    Properties:
-      Roles:
-        - Fn::ImportValue:
-            !Sub "${StackName}-GlueIAMExecarn"
-      PolicyName:
-        - Ref: !Ref Createnewpolicy
 
 
   GlueKafkaS3Job:
