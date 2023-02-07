@@ -277,7 +277,7 @@ Resources:
             !Sub "${StackName}-GlueIAMExecarn"
       Connections:
         Connections:
-          Fn::ImportValue:
+          - Fn::ImportValue:
               !Sub "${StackName}-GlueKafkaArn"
       Command:
         Name: gluestreaming
