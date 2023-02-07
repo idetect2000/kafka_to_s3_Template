@@ -268,49 +268,16 @@ Parameters:
 
 Resources:
 
-  Createnewpolicy:
-    Type: 'AWS::IAM::Policy'
-    Properties:
-      Roles:
-        - Fn::ImportValue:
-            !Sub "${StackName}-GlueIAMName"
-      PolicyName: cisco-fault-traps-routers
-      PolicyDocument:
-        Version: "2012-10-17"
-        Statement:
-          - Action:
-              - "s3:GetBucketLocation"
-              - "s3:ListBucket"
-              - "s3:ListAllMyBuckets"
-              - "s3:GetBucketAcl"
-            Effect: "Allow"
-            Resource:
-              - !Sub arn:aws:s3:::${DataTargetBucket}
-              - !Sub arn:aws:s3:::${GlueJobScriptBucket}
-              - !Sub arn:aws:s3:::${GlueJobLogBucket}
-              - !Sub arn:aws:s3:::${GlueJobCheckpointBucket}
-          - Action:
-              - "s3:GetObject"
-              - "s3:PutObject"
-              - "s3:DeleteObject"
-            Effect: "Allow"
-            Resource:
-              - !Sub arn:aws:s3:::${DataTargetBucket}/*
-              - !Sub arn:aws:s3:::${GlueJobScriptBucket}/*
-              - !Sub arn:aws:s3:::${GlueJobLogBucket}/*
-              - !Sub arn:aws:s3:::${GlueJobCheckpointBucket}/*
-
-
   GlueKafkaS3Job:
     Type: AWS::Glue::Job
     Properties:
       Name: !Ref GlueJobName
       Role:
-        - Fn::ImportValue:
+         Fn::ImportValue:
             !Sub "${StackName}-GlueIAMExecarn"
       Connections:
         Connections:
-          - Fn::ImportValue:
+          Fn::ImportValue:
               !Sub "${StackName}-GlueKafkaArn"
       Command:
         Name: gluestreaming
