@@ -33,6 +33,25 @@
                     }
                 ]
             }
+        },
+        {
+            "name": "faults-traps-routers.yaml",
+            "dev": {
+                "regions": [
+                    {
+                        "region": "us-east-1",
+                        "param_file": "faults-traps-routers-parameter-dev.json"
+                    }
+                ]
+            },
+            "test": {
+                "regions": [
+                    {
+                        "region": "",
+                        "param_file": ""
+                    }
+                ]
+            }
         }
     ],
     "scripts": {
