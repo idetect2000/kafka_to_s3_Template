@@ -439,17 +439,17 @@ Outputs:
   kafkaSecretArn:
     Description: to get secret name
     Value: !GetAtt  KafkaSecret.Arn
-    Exports:
+    Export:
       Name: kafkaSecretArn
   GlueKafkaArn:
     Description: to get kafka arn name
     Value: !GetAtt  GlueKafkaConnection.Arn
-    Exports:
+    Export:
       Name: GlueKafkaArn
   GlueIAMExecarn:
     Description: to get glue job execution role arn name
     Value: !GetAtt GlueJobExecRole.Arn
-    Exports:
+    Export:
       Name: GlueIAMExecarn
 
 
