@@ -438,12 +438,12 @@ Resources:
 Outputs:
   kafkaSecretArn:
     Description: to get secret name
-    Value: !GetAtt  KafkaSecret.Arn
+    Value: !Ref KafkaSecret
     Export:
       Name: kafkaSecretArn
   GlueKafkaArn:
     Description: to get kafka arn name
-    Value: !GetAtt  GlueKafkaConnection.Arn
+    Value: !Ref GlueKafkaConnection
     Export:
       Name: GlueKafkaArn
   GlueIAMExecarn:
