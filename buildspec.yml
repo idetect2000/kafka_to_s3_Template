@@ -12,7 +12,7 @@ phases:
       - TEMPLATE_FILE_PATH=./templates
       - DEPLOYMENT_SCRIPT_FILE=./deploy_scripts/deploy.py
       - CICD_BUCKET=dish-dp-us-west-2-189076281810-target-cicd-pipeline-artifact
-      - CICD_BUCKET_PREFIX=target-cicd-pipeline-app-prereqs
+      - CICD_BUCKET_PREFIX=target-cicd-pipeline-app-cisco # target-cicd-pipeline-app-prereqs
   build:
     commands:
       # - echo "Running CFN Nag Scan on Templates"
