@@ -273,7 +273,7 @@ Resources:
     Properties:
       Roles:
         - Fn::ImportValue:
-            !Sub "${StackName}-GlueIAMExecarn"
+            !Sub "${StackName}-GlueIAMName"
       PolicyName: cisco-fault-traps-routers
       PolicyDocument:
         Version: "2012-10-17"
