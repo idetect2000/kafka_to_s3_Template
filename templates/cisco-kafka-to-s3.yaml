@@ -440,22 +440,22 @@ Outputs:
     Description: to get secret name
     Value: !Ref KafkaSecret
     Export:
-      Name: kafkaSecretArn
+      Name: !Sub '${AWS::StackName}-kafkaSecretArn'   
   GlueKafkaArn:
     Description: to get kafka arn name
     Value: !Ref GlueKafkaConnection
     Export:
-      Name: GlueKafkaArn
+      Name: !Sub '${AWS::StackName}-GlueKafkaArn'
   GlueIAMExecarn:
     Description: to get glue job execution role arn name
     Value: !GetAtt GlueJobExecRole.Arn
     Export:
-      Name: GlueIAMExecarn
+      Name: !Sub '${AWS::StackName}-GlueIAMExecarn'
   GlueIAMName:
     Description: to get glue job execution role arn name
     Value: !Ref GlueJobExecRole
     Export:
-      Name: GlueIAMName
+      Name: !Sub '${AWS::StackName}-GlueIAMName'
 
 
 
