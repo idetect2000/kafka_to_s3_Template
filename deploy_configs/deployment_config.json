@@ -73,12 +73,12 @@
             }
         },
         {
-            "name": "controller-apic-faults-syslogs-routers.yaml",
+            "name": "controller-apic-faults-traps-routers.yaml",
             "dev": {
                 "regions": [
                     {
                         "region": "us-east-1",
-                        "param_file": "controller-apic-faults-syslogs-routers-parameter-dev.json"
+                        "param_file": "controller-apic-faults-traps-routers-parameter-dev.json"
                     }
                 ]
             },
