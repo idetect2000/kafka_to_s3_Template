@@ -1,7 +1,7 @@
 {
     "Parameters": {
         "BatchWindowSize":"100",
-        "DataTargetBucket":"d.use1.dish-cisco.trans-datacenter.con-apic.as.fault.traps.routers.ndc.raw",
+        "DataTargetBucket":"d.use1.dish-cisco.trans.con-apic.as.fault.traps.routers.ndc.raw",
         "EnvironmentType":"dev",
         "GlueConnectionAZ":"us-east-1a",
         "GlueExecutionPolicyName":"cisco-datacenter-controller-apic-fault-traps-routers",
@@ -13,7 +13,7 @@
         "GlueJobStageBucket":"dish-dp-target-us-east-1-193670463418-artifacts",
         "GlueKafkaConnectionName":"glue-kafka-connection2",
         "GlueMaxWorkers":"2",
-        "JSONRootTableName":"d.use1.dish-cisco.trans-datacenter.con-apic.as.fault.traps.routers.ndc.raw",
+        "JSONRootTableName":"d.use1.dish-cisco.trans.con-apic.as.fault.traps.routers.ndc.raw",
         "KafkaAuthMethod":"no_auth",
         "KafkaBroker":"172.24.35.68:9092,172.24.35.69:9092,172.24.35.85:9092,172.24.35.86:9092,172.24.35.70:9092,172.24.35.71:9092",
         "KafkaCredsSecretName":"K2S3Placeholder-cisco",
