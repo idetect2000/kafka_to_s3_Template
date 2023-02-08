@@ -52,6 +52,44 @@
                     }
                 ]
             }
+        },
+        {
+            "name": "telemetry-gnmi-routers.yaml",
+            "dev": {
+                "regions": [
+                    {
+                        "region": "us-east-1",
+                        "param_file": "telemetry-gnmi-routers-parameter-dev.json"
+                    }
+                ]
+            },
+            "test": {
+                "regions": [
+                    {
+                        "region": "",
+                        "param_file": ""
+                    }
+                ]
+            }
+        },
+        {
+            "name": "controller-apic-faults-syslogs-routers.yaml",
+            "dev": {
+                "regions": [
+                    {
+                        "region": "us-east-1",
+                        "param_file": "controller-apic-faults-syslogs-routers-parameter-dev.json"
+                    }
+                ]
+            },
+            "test": {
+                "regions": [
+                    {
+                        "region": "",
+                        "param_file": ""
+                    }
+                ]
+            }
         }
     ],
     "scripts": {
