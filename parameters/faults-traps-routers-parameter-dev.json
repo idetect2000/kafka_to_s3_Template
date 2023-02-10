@@ -26,7 +26,7 @@
         "KafkaSecurityProtocol":"None",
         "KafkaSSLEnabled":"false",
         "KafkaSubnetID":"subnet-03255216b2b670a35",
-        "KafkaTopicName":"dish-cisco.transport.controller-cnc.assurance.fault.traps.routers.raw",
+        "KafkaTopicName":"dish-cisco.transport.controller-cnc.assurance.faults.traps.routers.raw",
         "KafkaUsername":"",
         "PermissionBoundaryName":"Lambda_Execution_Permissions_Boundary_DataPlatform",
         "RelationlizeJSONFlag":"false",
