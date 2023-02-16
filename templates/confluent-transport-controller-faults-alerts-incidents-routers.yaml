@@ -273,7 +273,7 @@ Resources:
       Roles:
         - Fn::ImportValue:
             !Sub "${StackName}-GlueIAMName"
-      PolicyName: confluent-performance-alerts
+      PolicyName: confluent-faults-incidents-alerts
       PolicyDocument:
         Version: "2012-10-17"
         Statement:
