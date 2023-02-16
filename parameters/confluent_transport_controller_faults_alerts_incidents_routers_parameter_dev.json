@@ -13,7 +13,7 @@
         "GlueJobStageBucket":"dish-dp-target-us-east-1-193670463418-artifacts",
         "GlueKafkaConnectionName":"glue-kafka-connection2",
         "GlueMaxWorkers":"2",
-        "JSONRootTableName":"transport-controller-assurance-faults-alerts-incidents-routers",
+        "JSONRootTableName":"transport_controller_assurance_faults_alerts_incidents_routers",
         "KafkaMessageFormat":"json",
         "KafkaAuthMethod":"no_auth",
         "KafkaBroker":"172.24.35.68:9092,172.24.35.69:9092,172.24.35.85:9092,172.24.35.86:9092,172.24.35.70:9092,172.24.35.71:9092",
