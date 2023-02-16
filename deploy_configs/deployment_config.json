@@ -16,77 +16,12 @@
     },
     "templates": [
         {
-            "name": "cisco-kafka-to-s3.yaml",
+            "name": "confluent_transport_controller_faults_alerts_incidents_routers.yaml",
             "dev": {
                 "regions": [
                     {
                         "region": "us-east-1",
-                        "param_file": "cisco-kafka-to-s3-parameter-dev.json"
-                    }
-                ]
-            },
-            "test": {
-                "regions": [
-                    {
-                        "region": "",
-                        "param_file": ""
-                    }
-                ]
-            }
-        },
-        {
-            "name": "faults-traps-routers.yaml",
-            "dev": {
-                "regions": [
-                    {
-                        "region": "us-east-1",
-                        "param_file": "faults-traps-routers-parameter-dev.json"
-                    }
-                ]
-            },
-            "test": {
-                "regions": [
-                    {
-                        "region": "",
-                        "param_file": ""
-                    }
-                ]
-            }
-        },
-        {
-            "name": "telemetry-gnmi-routers.yaml",
-            "dev": {
-                "regions": [
-                    {
-                        "region": "us-east-1",
-                        "param_file": "telemetry-gnmi-routers-parameter-dev.json"
-                    }
-                ]
-            },
-            "test": {
-                "regions": [
-                    {
-                        "region": "",
-                        "param_file": ""
-                    }
-                ]
-            }
-        },
-        {
-            "name": "controller-apic-faults-traps-routers.yaml",
-            "dev": {
-                "regions": [
-                    {
-                        "region": "us-east-1",
-                        "param_file": "controller-apic-faults-traps-routers-parameter-dev.json"
-                    }
-                ]
-            },
-            "test": {
-                "regions": [
-                    {
-                        "region": "",
-                        "param_file": ""
+                        "param_file": "confluent_transport_controller_faults_alerts_incidents_routers_parameter_dev.json"
                     }
                 ]
             }
