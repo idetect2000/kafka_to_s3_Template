@@ -273,7 +273,7 @@ Resources:
       Roles:
         - Fn::ImportValue:
             !Sub "${StackName}-GlueIAMName"
-      PolicyName: telemetry-gnmi-routers
+      PolicyName: confluent-performance-pm
       PolicyDocument:
         Version: "2012-10-17"
         Statement:
