@@ -16,7 +16,7 @@
     },
     "templates": [
         {
-            "name": "confluent_transport_controller_faults_alerts_incidents_routers.yaml",
+            "name": "confluent-transport-controller-faults-alerts-incidents-routers.yaml",
             "dev": {
                 "regions": [
                     {
