@@ -25,28 +25,6 @@
                     }
                 ]
             }
-        },
-        {
-            "name": "confluent-transport-controller-faults-alerts-incidents-routers.yaml",
-            "dev": {
-                "regions": [
-                    {
-                        "region": "us-east-1",
-                        "param_file": "confluent_transport_controller_faults_alerts_incidents_routers_parameter_dev.json"
-                    }
-                ]
-            }
-        },
-        {
-            "name": "confluent-transport-controller-pm-performance-kpi-routers.yaml",
-            "dev": {
-                "regions": [
-                    {
-                        "region": "us-east-1",
-                        "param_file": "confluent_transport_controller_pm_performance_kpi_routers_parameter_dev.json"
-                    }
-                ]
-            }
         }
     ],
     "scripts": {

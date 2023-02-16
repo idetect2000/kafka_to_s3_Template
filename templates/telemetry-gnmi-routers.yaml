@@ -273,7 +273,7 @@ Resources:
       Roles:
         - Fn::ImportValue:
             !Sub "${StackName}-GlueIAMName"
-      PolicyName: telemetry-gnmi-routers
+      PolicyName: telemetry-gnmi-routers2
       PolicyDocument:
         Version: "2012-10-17"
         Statement:
