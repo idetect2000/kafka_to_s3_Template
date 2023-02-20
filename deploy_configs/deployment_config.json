@@ -15,13 +15,21 @@
         }
     },
     "templates": [
-          {
-            "name": "telemetry-gnmi-routers.yaml",
+           {
+            "name": "cisco-kafka-to-s3.yaml",
             "dev": {
                 "regions": [
                     {
                         "region": "us-east-1",
-                        "param_file": "telemetry-gnmi-routers-parameter-dev.json"
+                        "param_file": "cisco-kafka-to-s3-parameter-dev.json"
+                    }
+                ]
+            },
+            "test": {
+                "regions": [
+                    {
+                        "region": "",
+                        "param_file": ""
                     }
                 ]
             }
