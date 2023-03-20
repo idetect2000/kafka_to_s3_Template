@@ -31,7 +31,7 @@
         "PermissionBoundaryName":"Lambda_Execution_Permissions_Boundary_DataPlatform",
         "RelationlizeJSONFlag":"false",
         "SchemaInference":"true",
-        "StreamStartingOffset":"latest",
+        "StreamStartingOffset":"earliest",
         "TargetDataFormat":"parquet",
         "TargetDataPartition":"hour"     
     }
