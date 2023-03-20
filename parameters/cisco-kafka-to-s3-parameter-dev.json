@@ -1,7 +1,7 @@
 {
     "Parameters": {
         "BatchWindowSize":"100",
-        "DataTargetBucket":"d.use1.dish-cisco.trans.cont-cnc.as.fault.syslog.router.ndc.raw",
+        "DataTargetBucket":"d.use1.dish-cisco.trans.cont-apic.n.assu.fm.trap.r",
         "EnvironmentType":"dev",
         "GlueConnectionAZ":"us-east-1a",
         "GlueExecutionPolicyName":"kafka-to-s3-glue-job-exec-role-policy-cisco",
@@ -13,7 +13,7 @@
         "GlueJobStageBucket":"dish-dp-target-us-east-1-193670463418-artifacts",
         "GlueKafkaConnectionName":"glue-kafka-connection-cisco",
         "GlueMaxWorkers":"5",
-        "JSONRootTableName":"d.use1.dish-cisco.trans.cont-cnc.as.fault.syslog.router.ndc.raw",
+        "JSONRootTableName":"d.use1.dish-cisco.trans.cont-apic.n.assu.fm.trap.r",
         "KafkaAuthMethod":"no_auth",
         "KafkaBroker":"172.24.35.68:9092,172.24.35.69:9092,172.24.35.85:9092,172.24.35.86:9092,172.24.35.70:9092,172.24.35.71:9092",
         "KafkaCredsSecretName":"K2S3Placeholder-cisco",
