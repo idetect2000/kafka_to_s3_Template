@@ -1,9 +1,32 @@
+# =============================================================================
+# Kafka -> S3 streaming Glue job (CloudFormation / SAM template)
+# -----------------------------------------------------------------------------
+# Creates everything the streaming job needs:
+#   KafkaSecret          Secrets Manager secret with the Kafka security settings
+#   GlueJobExecRole      IAM role (with a permissions boundary) the job runs as
+#   GlueKafkaConnection  Glue connection that places the job in the VPC to
+#                        reach the Kafka brokers
+#   GlueKafkaS3Job       The Glue streaming job itself
+#
+# NOTES
+#  * Sanitized copy. The only value changed is the default for
+#    PermissionBoundaryName (it was an internal policy name); set the real name
+#    through the parameter file.
+#  * The job script is NOT uploaded by this template. It must already exist at
+#    s3://<GlueJobScriptBucket>/<ApplicationName>/glue/script/kafka-to-s3/
+#    kafka-to-s3-streaming-job.py
+#  * Comments were added; the template's logic is unchanged.
+# =============================================================================
 AWSTemplateFormatVersion: 2010-09-09
+
+# SAM transform. This is why the deployer needs CAPABILITY_AUTO_EXPAND.
 Transform: AWS::Serverless-2016-10-31
 Description: >
   This template deploys the components related an application
   that ingests data from a Kafka Topic to S3 bucket
 
+# Controls how parameters are grouped and ordered in the CloudFormation console.
+# It has no effect on deployment.
 Metadata:
   AWS::CloudFormation::Interface:
     ParameterGroups:
@@ -24,7 +47,7 @@ Metadata:
           - KafkaSecurityProtocol
           - KafkaUsername
           - KafkaPassword
-          - KafkaMessageFormat          
+          - KafkaMessageFormat
       -
         Label:
           default: Kafka Secret Parameters
@@ -37,7 +60,7 @@ Metadata:
         Parameters:
           - GlueKafkaConnectionName
           - KafkaSubnetID
-          - GlueConnectionAZ          
+          - GlueConnectionAZ
           - KafkaSecurityGroupID
           - KafkaSSLEnabled
       -
@@ -66,51 +89,66 @@ Metadata:
           - TargetDataPartition
 
 Parameters:
-  # General Parameters
-  EnvironmentType: 
+  # ---- General --------------------------------------------------------------
+  # Environment label. Passed to the job as --environment (the script reads it
+  # but does not use it).
+  EnvironmentType:
     Description: environment type
     Type: String
     Default: dev
     AllowedValues:
-      - sandbox 
+      - sandbox
       - dev
       - prod
       - test
     ConstraintDescription: allowed values are sanxbox, dev, test and prod
 
-  ApplicationName: 
-      Description: Application Name 
+  # REQUIRED, no default. Folder prefix of the job script in the script bucket.
+  # It is not in the sample parameter file; the CI/CD deployer presumably
+  # supplies it (the buildspec passes --app_name).
+  ApplicationName:
+      Description: Application Name
       Type: String
-      
-  #Permission Boundary
+
+  # ---- Permission boundary ---------------------------------------------------
+  # Name of an EXISTING IAM managed policy in the same account, applied as the
+  # permissions boundary of the job role. The default below is a placeholder
+  # (the original was an internal policy name): override it with the real one.
   PermissionBoundaryName:
       Description: Please specify Permission Boundary Policy Name
       Type: String
-      Default: "TaaSAdminDev_Permission_Boundary"
-  # Kafka Parameters
+      Default: "PermissionBoundaryPolicyName"
+
+  # ---- Kafka -----------------------------------------------------------------
+  # Comma-separated host:port bootstrap servers, reachable from the subnet and
+  # security group below.
   KafkaBroker:
     Description: kafka broker bootstrap server
     Type: String
     Default: ""
+  # Sets KAFKA_SSL_ENABLED on the Glue connection (TLS to the brokers).
   KafkaSSLEnabled:
     Description: should the ssl be enabled for kafka/glue connection?
     Type: String
     Default: "false"
     AllowedValues:
-      - "true" 
-      - "false"    
+      - "true"
+      - "false"
   KafkaTopicName:
     Description: kafka topic name
     Type: String
     Default: ""
-  KafkaAuthMethod: 
+  # NOTE: defaults to SASL. Set no_auth explicitly for a cluster without auth.
+  KafkaAuthMethod:
     Description: kafka authentication method
     Type: String
     Default: SASL
     AllowedValues:
-      - no_auth 
+      - no_auth
       - SASL
-  KafkaSASLMechanism: 
+  # The next three values are stored in the secret; the job reads them at
+  # startup. Use "None" when not using SASL.
+  KafkaSASLMechanism:
     Description: kafka sasl mechanism
     Type: String
     Default: None
@@ -118,7 +156,7 @@ Parameters:
       - None
       - PLAIN
       - SCRAM-SHA-512
-  KafkaSASLConfigClass: 
+  KafkaSASLConfigClass:
     Description: kafka sasl config class
     Type: String
     Default: None
@@ -126,45 +164,53 @@ Parameters:
       - None
       - "org.apache.kafka.common.security.plain.PlainLoginModule"
       - "org.apache.kafka.common.security.scram.ScramLoginModule"
-  KafkaSecurityProtocol: 
-    Description: kafka security protocol 
+  # "None" means the job sets no kafka.security.protocol option.
+  KafkaSecurityProtocol:
+    Description: kafka security protocol
     Type: String
     Default: None
     AllowedValues:
       - None
       - SSL
       - SASL_SSL
+  # Credentials are written into the new secret as JSON. NoEcho hides them in
+  # the console and API output, but do not keep real values in parameter files.
   KafkaUsername:
-    Description: Enter the value for Username 
+    Description: Enter the value for Username
     Type: String
     Default: ""
     NoEcho: true
   KafkaPassword:
-    Description: Enter the value for Password 
+    Description: Enter the value for Password
     Type: String
     Default: ""
     NoEcho: true
   KafkaMessageFormat:
-    Description: message format in kafka topic 
+    Description: message format in kafka topic
     Type: String
     Default: json
     AllowedValues:
       - json
-  # Kafka Secrets Parameters
-  KafkaCredsSecretName: 
+
+  # ---- Kafka secret ----------------------------------------------------------
+  # The stack CREATES this secret. Do not use the name of an existing secret
+  # (or one deleted recently, since it may still be in its recovery window).
+  KafkaCredsSecretName:
     Description: kafka credentials secret name (NOTE:- new secret id will be created, do not provide the existing secret name)
     Type: String
     Default: ""
   KafkaSecretDescription:
-    Description: Enter the Description of the secret to create 
+    Description: Enter the Description of the secret to create
     Type: String
     Default: ""
 
-  # Glue Connection Parameters
+  # ---- Glue connection -------------------------------------------------------
   GlueKafkaConnectionName:
     Description: glue kafka connection name
     Type: String
     Default: glue-kafka-connection
+  # Subnet, AZ and security group must belong together and have a route to the
+  # brokers (and to S3, e.g. through a VPC endpoint).
   KafkaSubnetID:
     Description: vpc subnet id for kafka connection
     Type: AWS::EC2::Subnet::Id
@@ -178,35 +224,39 @@ Parameters:
     Type: AWS::EC2::SecurityGroup::Id
     Default: ""
 
-  # Glue Execution Role Parameters
-  GlueExecutionRoleName: 
+  # ---- Glue execution role ---------------------------------------------------
+  GlueExecutionRoleName:
     Description: glue job execution role name
     Type: String
     Default: kafka-to-s3-glue-job-exec-role
-  GlueExecutionPolicyName: 
+  GlueExecutionPolicyName:
     Description: glue job execution policy name
     Type: String
     Default: kafka-to-s3-glue-job-exec-role-policy
- 
-  # Glue Job Parameters
+
+  # ---- Glue job --------------------------------------------------------------
   GlueJobName:
     Description: glue job name
     Type: String
     Default: kafka-to-s3-streaming-job
+  # Bucket holding the job script (see the script path note at the top).
   GlueJobScriptBucket:
     Description: s3 bucket name where glue script is located
     Type: String
     Default: ""
+  # Spark UI event logs and the Glue temp dir are written here.
   GlueJobLogBucket:
-    Description: s3 bucket name where glue logs and temporary working files stored 
+    Description: s3 bucket name where glue logs and temporary working files stored
     Type: String
     Default: ""
+  # Maximum worker count (auto-scaling is on). Minimum 2.
   GlueMaxWorkers:
     Description: maximum number of workers
     Type: Number
     Default: 2
     MinValue: 2
     MaxValue: 100
+  # Only applies on the first run; later runs resume from the checkpoint.
   StreamStartingOffset:
     Description: stream starting offset for glue job
     Type: String
@@ -214,14 +264,19 @@ Parameters:
     AllowedValues:
       - earliest
       - latest
+  # Streaming checkpoint: s3://<bucket>/glue/checkpoint/<job name>/
   GlueJobCheckpointBucket:
     Description: glue job checkpoint s3 bucket name
     Type: String
     Default: ""
+  # Micro-batch interval in seconds.
   BatchWindowSize:
     Description: batch window size to read from streaming topic (in seconds)
     Type: Number
     Default: 100
+  # Relationalize staging: s3://<bucket>/glue/stage/<job name>/
+  # WARNING: the role policy below does not grant access to this bucket. It
+  # works only while this is the same bucket as GlueJobScriptBucket.
   GlueJobStageBucket:
     Description: s3 bucket name that can be used as temporary location for relationalize process
     Type: String
@@ -233,6 +288,7 @@ Parameters:
     AllowedValues:
       - "true"
       - "false"
+  # NOTE: defaults to "true". Spelled "Relationlize" on purpose; keep it.
   RelationlizeJSONFlag:
     Description: relationlize json if it is complex/nested?
     Type: String
@@ -240,6 +296,7 @@ Parameters:
     AllowedValues:
       - "true"
       - "false"
+  # Output folder name (root table). Set a real value for your dataset.
   JSONRootTableName:
     Description: name of the leaf folder or parent/root of the json dataset in case the json to be relationlized (*DO NOT KEEP THE DEFAULT VALUE)
     Type: String
@@ -250,6 +307,8 @@ Parameters:
     Default: parquet
     AllowedValues:
       - parquet
+  # day  -> ...ingest_day=DD/
+  # hour -> ...ingest_day=DD/ingest_hour=HH/
   TargetDataPartition:
     Description: target data partition
     Type: String
@@ -257,13 +316,17 @@ Parameters:
     AllowedValues:
       - day
       - hour
-  DataTargetBucket: 
+  # Output bucket. The job writes s3://<bucket>/<table>/ingest_year=.../
+  DataTargetBucket:
     Description: target s3 bucket name where data be persisted
     Type: String
     Default: ""
 
 Resources:
 
+  # Secret read by the job at startup (even for no_auth). Holds the Kafka
+  # security settings as JSON: username, password, sasl_mechanism,
+  # sasl_config_class and security_protocol.
   KafkaSecret:
     Type: AWS::SecretsManager::Secret
     Properties:
@@ -271,9 +334,12 @@ Resources:
       Description: !Ref KafkaSecretDescription
       SecretString: !Sub "{\"username\":\"${KafkaUsername}\",\"password\":\"${KafkaPassword}\",\"sasl_mechanism\":\"${KafkaSASLMechanism}\",\"sasl_config_class\":\"${KafkaSASLConfigClass}\",\"security_protocol\":\"${KafkaSecurityProtocol}\"}"
 
+  # Role the Glue job runs as. The inline policy below is broad (glue:*, KMS and
+  # EC2 actions on "*"); the permissions boundary is what limits it.
   GlueJobExecRole:
     Type: "AWS::IAM::Role"
     Metadata:
+      # cfn-nag findings accepted for this role: wildcard resources / names.
       cfn_nag:
         rules_to_suppress:
           - id: F38
@@ -281,8 +347,10 @@ Resources:
           - id: F3
             reason: "This is CFT Role"
     Properties:
+      # Boundary policy must already exist in this account.
       PermissionsBoundary: !Sub 'arn:aws:iam::${AWS::AccountId}:policy/${PermissionBoundaryName}'
       RoleName: !Ref GlueExecutionRoleName
+      # Only the Glue service can assume this role.
       AssumeRolePolicyDocument:
         Version: "2012-10-17"
         Statement:
@@ -297,10 +365,12 @@ Resources:
           PolicyDocument:
             Version: "2012-10-17"
             Statement:
+              # Glue service actions (catalog, jobs, connections).
               - Action:
                   - "glue:*"
                 Effect: "Allow"
                 Resource: "*"
+              # KMS: needed when buckets or secrets are encrypted with CMKs.
               - Action:
                   - "kms:ListAliases"
                   - "kms:ListKeys"
@@ -310,39 +380,45 @@ Resources:
                   - "kms:GenerateDataKey"
                 Effect: "Allow"
                 Resource: "*"
+              # S3 bucket-level access: target, script, log and checkpoint
+              # buckets. The stage bucket is NOT included.
               - Action:
                   - "s3:GetBucketLocation"
                   - "s3:ListBucket"
                   - "s3:ListAllMyBuckets"
                   - "s3:GetBucketAcl"
                 Effect: "Allow"
-                Resource: 
+                Resource:
                   - !Sub arn:aws:s3:::${DataTargetBucket}
                   - !Sub arn:aws:s3:::${GlueJobScriptBucket}
                   - !Sub arn:aws:s3:::${GlueJobLogBucket}
                   - !Sub arn:aws:s3:::${GlueJobCheckpointBucket}
+              # S3 object-level access on the same four buckets.
               - Action:
                   - "s3:GetObject"
                   - "s3:PutObject"
                   - "s3:DeleteObject"
                 Effect: "Allow"
-                Resource: 
+                Resource:
                   - !Sub arn:aws:s3:::${DataTargetBucket}/*
                   - !Sub arn:aws:s3:::${GlueJobScriptBucket}/*
                   - !Sub arn:aws:s3:::${GlueJobLogBucket}/*
                   - !Sub arn:aws:s3:::${GlueJobCheckpointBucket}/*
+              # Read the Kafka secret (any region, this account, name prefix match).
               - Action:
                   - "secretsmanager:DescribeSecret"
                   - "secretsmanager:List*"
                   - "secretsmanager:GetSecretValue"
                 Effect: "Allow"
                 Resource: !Sub arn:aws:secretsmanager:*:${AWS::AccountId}:secret:${KafkaCredsSecretName}*
+              # CloudWatch Logs for Glue (continuous logging).
               - Action:
                   - "logs:CreateLogGroup"
                   - "logs:CreateLogStream"
                   - "logs:PutLogEvents"
                 Effect: "Allow"
                 Resource: arn:aws:logs:*:*:/aws-glue/*
+              # VPC networking for the Glue connection, IAM lookups and metrics.
               - Action:
                   - "ec2:DescribeVpcEndpoints"
                   - "ec2:DescribeRouteTables"
@@ -355,9 +431,11 @@ Resources:
                   - "iam:ListRolePolicies"
                   - "iam:GetRole"
                   - "iam:GetRolePolicy"
-                  - "cloudwatch:PutMetricData"                
+                  - "cloudwatch:PutMetricData"
                 Effect: "Allow"
                 Resource: "*"
+              # Tagging of Glue-managed network resources, limited to the
+              # "aws-glue-service-resource" tag key.
               - Action:
                   - ec2:CreateTags
                   - ec2:DeleteTags
@@ -366,30 +444,34 @@ Resources:
                   - arn:aws:ec2:*:*:network-interface/*
                   - arn:aws:ec2:*:*:security-group/*
                   - arn:aws:ec2:*:*:instance/*
-                Condition: 
+                Condition:
                   "ForAllValues:StringEquals": {
                     "aws:TagKeys": [
                         "aws-glue-service-resource"
                     ]
                 }
 
+  # Glue connection of type KAFKA. Places the job's network interfaces in the
+  # given subnet/AZ/security group and records the brokers and the TLS flag.
   GlueKafkaConnection:
     Type: AWS::Glue::Connection
     Properties:
       CatalogId: !Ref AWS::AccountId
-      ConnectionInput: 
+      ConnectionInput:
         Name: !Ref GlueKafkaConnectionName
         ConnectionType: KAFKA
         ConnectionProperties: {
-        'KAFKA_BOOTSTRAP_SERVERS': !Ref KafkaBroker, 
+        'KAFKA_BOOTSTRAP_SERVERS': !Ref KafkaBroker,
         'KAFKA_SSL_ENABLED': !Ref KafkaSSLEnabled
         }
         PhysicalConnectionRequirements:
           AvailabilityZone: !Ref GlueConnectionAZ
           SubnetId: !Ref KafkaSubnetID
-          SecurityGroupIdList: 
+          SecurityGroupIdList:
             - !Ref KafkaSecurityGroupID
 
+  # The streaming job. Each DefaultArguments entry below becomes a job argument
+  # read by getResolvedOptions in the script.
   GlueKafkaS3Job:
     Type: AWS::Glue::Job
     Properties:
@@ -399,23 +481,29 @@ Resources:
         Connections:
           - !Ref GlueKafkaConnection
       Command:
+        # "gluestreaming" = Glue streaming ETL job (runs until stopped).
         Name: gluestreaming
         PythonVersion: 3
         ScriptLocation: !Sub "s3://${GlueJobScriptBucket}/${ApplicationName}/glue/script/kafka-to-s3/kafka-to-s3-streaming-job.py"
       GlueVersion: 3.0
       WorkerType: G.1X
       NumberOfWorkers: !Ref GlueMaxWorkers
+      # No automatic retries: a failed run stays stopped until restarted.
       MaxRetries: 0
+      # Only one run at a time (two runs would share one checkpoint).
       ExecutionProperty:
         MaxConcurrentRuns: 1
       DefaultArguments:
+        # Monitoring and logging.
         --enable-metrics: ""
         --enable-continuous-cloudwatch-log: true
         --enable-continuous-log-filter: false
         --enable-spark-ui: true
+        # Let Glue scale workers up to NumberOfWorkers.
         --enable-auto-scaling: true
         --spark-event-logs-path: !Sub "s3://${GlueJobLogBucket}/glue/${GlueJobName}/spark-ui/"
         --TempDir: !Sub "s3://${GlueJobLogBucket}/glue/${GlueJobName}/temp/"
+        # Arguments read by the script (see its module docstring).
         --environment: !Ref EnvironmentType
         --region_name: !Ref AWS::Region
         --kafka_topic_name: !Ref KafkaTopicName
@@ -428,19 +516,22 @@ Resources:
         --batch_window_size_secs: !Ref BatchWindowSize
         --schema_inference: !Ref SchemaInference
         --data_type: kafka
+        # The script appends /checkpoint/<job name> and /stage/<job name>.
         --checkpoint_location: !Sub "s3://${GlueJobCheckpointBucket}/glue"
         --stage_location: !Sub "s3://${GlueJobStageBucket}/glue"
         --target_data_partition: !Ref TargetDataPartition
+        # Ref of a Glue connection is its name; Ref of the secret is its ARN.
         --kafka_glue_connection_name: !Ref GlueKafkaConnection
         --kafka_credential_secret_name: !Ref KafkaSecret
-        --kafka_authentication_method: !Ref KafkaAuthMethod 
+        --kafka_authentication_method: !Ref KafkaAuthMethod
 
+# Each output is exported as "<stack name>-<output name>" for other stacks.
 Outputs:
   kafkaSecretArn:
     Description: to get secret name
     Value: !Ref KafkaSecret
     Export:
-      Name: !Sub '${AWS::StackName}-kafkaSecretArn'   
+      Name: !Sub '${AWS::StackName}-kafkaSecretArn'
   GlueKafkaArn:
     Description: to get kafka arn name
     Value: !Ref GlueKafkaConnection
