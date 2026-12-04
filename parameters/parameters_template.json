@@ -1,0 +1,171 @@
+// =============================================================================
+// Parameters for the "Kafka -> S3" streaming Glue job stack
+// -----------------------------------------------------------------------------
+// The Glue job (PySpark) reads a Kafka topic through a Glue Kafka connection
+// and writes each micro-batch to S3 as partitioned files.
+//
+// NOTES
+//  * This is JSONC (JSON with comments) for readability. CloudFormation / CLI
+//    parameter files must be plain JSON, so strip the comments first (or use
+//    glue-kafka-to-s3.parameters.json, the comment-free copy).
+//  * Every value is a string, as required by the parameter-file format.
+//  * Values in <ANGLE_BRACKETS> are placeholders that were removed for
+//    sanitization. Replace them before deploying.
+//  * The mapping from parameter -> Glue job argument is inferred from the job
+//    script; the stack template (not shown) does the actual wiring.
+// =============================================================================
+{
+    "Parameters": {
+
+        // ---- Streaming behaviour ---------------------------------------------
+
+        // Micro-batch window in SECONDS. Becomes job arg `batch_window_size_secs`
+        // and is passed to forEachBatch as "<n> seconds".
+        "BatchWindowSize": "100",
+
+        // Where to start reading when there is NO checkpoint yet:
+        //   "latest"   = only new messages (anything produced before first run is skipped)
+        //   "earliest" = replay the whole topic
+        // After the first run, the checkpoint wins and this value is ignored.
+        "StreamStartingOffset": "latest",
+
+        // ---- Target (S3 output) ----------------------------------------------
+
+        // S3 bucket that receives the output data. Job arg `target_data_location`.
+        // Output path = <bucket>/<JSONRootTableName>/ingest_year=YYYY/ingest_month=MM/
+        //               ingest_day=DD[/ingest_hour=HH]/
+        "DataTargetBucket": "<TARGET_DATA_BUCKET>",
+
+        // Output file format passed to the Glue S3 writer (e.g. parquet, json, csv).
+        "TargetDataFormat": "parquet",
+
+        // Partition granularity of the output path. "day" -> up to ingest_day;
+        // ANY other value (including "hour") -> adds ingest_hour as well.
+        "TargetDataPartition": "hour",
+
+        // Folder name under the target bucket. Only used when the JSON is NOT
+        // relationalized; if it is, each flattened table gets its own folder
+        // and this becomes the root table's name.
+        "JSONRootTableName": "<ROOT_TABLE_NAME>",
+
+        // ---- Message parsing -------------------------------------------------
+
+        // Format of Kafka message payloads. Job arg `kafka_message_format`
+        // (lower-cased and used as the Glue "classification").
+        "KafkaMessageFormat": "json",
+
+        // "true"  = let Glue infer the schema from the incoming data.
+        // "false" = schema must be supplied another way.
+        "SchemaInference": "true",
+
+        // "true"  = flatten nested JSON into multiple tables via Glue
+        //           Relationalize (one S3 folder per resulting table).
+        // "false" = write the batch as-is to a single folder.
+        // NOTE: "Relationlize" is spelled this way in the key; keep it so it
+        //       matches the stack template.
+        "RelationlizeJSONFlag": "false",
+
+        // ---- Kafka source ----------------------------------------------------
+
+        // Topic to consume. Job arg `kafka_topic_name`.
+        "KafkaTopicName": "<KAFKA_TOPIC_NAME>",
+
+        // Comma-separated bootstrap servers as host:port. Used by the Glue
+        // Kafka connection. Must be reachable from the subnet/SG below.
+        // This setup is plaintext (port 9092) - keep it on a private network.
+        "KafkaBroker": "<BROKER_1_HOST>:9092,<BROKER_2_HOST>:9092,<BROKER_3_HOST>:9092",
+
+        // Name of the Glue connection that is created for Kafka. Job arg
+        // `kafka_glue_connection_name`.
+        "GlueKafkaConnectionName": "glue-kafka-connection-cisco",
+
+        // Authentication mode. Job arg `kafka_authentication_method`.
+        //   "no_auth" = no credentials (this config)
+        //   "SASL"    = username/password; requires sasl_mechanism PLAIN or SCRAM-SHA-512
+        // Anything else makes the job fail with "Not a valid authentication method".
+        "KafkaAuthMethod": "no_auth",
+
+        // ---- Kafka credentials / security (unused while KafkaAuthMethod = no_auth)
+        // The job ALWAYS reads this Secrets Manager secret at startup, even for
+        // no_auth, so the secret must exist and hold a JSON object. Recognised
+        // keys: security_protocol, sasl_mechanism, sasl_config_class,
+        // username, password.
+
+        // Secrets Manager secret name the job reads. Job arg `kafka_credential_secret_name`.
+        "KafkaCredsSecretName": "K2S3Placeholder-cisco",
+
+        // Description set on that secret.
+        "KafkaSecretDescription": "K2S3Placeholder-cisco",
+
+        // Leave empty for no_auth. Never commit real credentials in this file;
+        // put them in the Secrets Manager secret instead.
+        "KafkaUsername": "",
+        "KafkaPassword": "",
+
+        // SASL settings; "None" when not using SASL.
+        "KafkaSASLConfigClass": "None",
+        "KafkaSASLMechanism": "None",
+
+        // Wire protocol. "None" means no kafka.security.protocol option is set
+        // (plain connection). Other values: SSL, SASL_SSL, SASL_PLAINTEXT.
+        "KafkaSecurityProtocol": "None",
+
+        // Whether TLS is enabled on the Kafka connection.
+        "KafkaSSLEnabled": "false",
+
+        // ---- Networking (Glue connection needs a path to the brokers) --------
+
+        // Security group attached to the Glue connection. Must allow traffic to
+        // the brokers, and (for self-referencing rules) between Glue workers.
+        "KafkaSecurityGroupID": "<SECURITY_GROUP_ID>",
+
+        // Subnet where the Glue connection places its network interfaces. Needs
+        // a route to the brokers and to S3 (e.g. via a VPC endpoint).
+        "KafkaSubnetID": "<SUBNET_ID>",
+
+        // Availability zone of the subnet above - they must match.
+        "GlueConnectionAZ": "us-east-1a",
+
+        // ---- Glue job --------------------------------------------------------
+
+        // Name of the Glue streaming job. Also used in checkpoint and stage
+        // paths, so renaming it later starts a fresh checkpoint.
+        "GlueJobName": "kafka-to-s3-streaming-job-cisco",
+
+        // Number of Glue workers (compute capacity / cost ceiling).
+        "GlueMaxWorkers": "5",
+
+        // Deployment environment label. Job arg `environment`.
+        "EnvironmentType": "dev",
+
+        // ---- Job buckets -----------------------------------------------------
+
+        // Bucket holding the job script (the Python file shown alongside this config).
+        "GlueJobScriptBucket": "<ARTIFACTS_BUCKET>",
+
+        // Temp/staging bucket used by Relationalize. Job arg `stage_location`;
+        // paths are <bucket>/stage/<job name>.
+        "GlueJobStageBucket": "<ARTIFACTS_BUCKET>",
+
+        // Spark Structured Streaming checkpoint bucket. Job arg
+        // `checkpoint_location`; path is <bucket>/checkpoint/<job name>.
+        // Deleting this data makes the job re-start from StreamStartingOffset.
+        "GlueJobCheckpointBucket": "<CHECKPOINT_BUCKET>",
+
+        // Bucket for Glue job logs.
+        "GlueJobLogBucket": "<LOG_BUCKET>",
+
+        // ---- IAM -------------------------------------------------------------
+
+        // Role the Glue job runs as. Needs read on the script bucket,
+        // read/write on target, checkpoint, stage and log buckets,
+        // secretsmanager:GetSecretValue on the Kafka secret, and Glue/VPC permissions.
+        "GlueExecutionRoleName": "kafka-to-s3-glue-job-exec-role-cisco",
+
+        // Managed policy created for that role.
+        "GlueExecutionPolicyName": "kafka-to-s3-glue-job-exec-role-policy-cisco",
+
+        // IAM permissions boundary applied to the role (required by org policy).
+        "PermissionBoundaryName": "<PERMISSION_BOUNDARY_POLICY_NAME>"
+    }
+}
