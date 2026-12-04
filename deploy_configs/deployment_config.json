@@ -2,7 +2,7 @@
     "deployment_action": "deploy",
     "deployment_targets": {
         "dev": {
-            "accounts": ["193670463418"],
+            "accounts": ["<DEV_ACCOUNT_ID>"],
             "variables": []
         },
         "test": {
@@ -15,13 +15,13 @@
         }
     },
     "templates": [
-           {
-            "name": "cisco-kafka-to-s3.yaml",
+        {
+            "name": "kafka-to-s3.yaml",
             "dev": {
                 "regions": [
                     {
                         "region": "us-east-1",
-                        "param_file": "cisco-kafka-to-s3-parameter-dev.json"
+                        "param_file": "kafka-to-s3-parameter.json"
                     }
                 ]
             },
@@ -44,5 +44,5 @@
         "CAPABILITY_NAMED_IAM",
         "CAPABILITY_AUTO_EXPAND"
     ],
-    "cfn_deployer_role_name": "dish-dp-CICDAcctCodePipelineCloudFormationRole"
+    "cfn_deployer_role_name": "<CFN_DEPLOYER_ROLE_NAME>"
 }
